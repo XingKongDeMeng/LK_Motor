@@ -108,7 +108,7 @@ function motor_read_current_angle()
     end
     
     -- 解析角度 
-    local current_angle = parse_current_angle(frame_data) 
+    local current_angle = parse_current_angle(frame_data)
     info(string.format("Current angle = %.2f°", current_angle)) 
     
     return current_angle 
@@ -215,12 +215,13 @@ end
 -- 主程序
 -------------------------------------------------- 
 if serial_port_open(1, 'flexiv_wib', 115200, 0, 8, 1) then 
+    local current_angle = motor_read_current_angle()
     while true do
-	local target = get_global_var('Sucker_angle')
+        local target = get_global_var('Sucker_angle')
         if Angle ~= target then
-           local current_angle = motor_read_current_angle()
-           motor_rotate_to(target, current_angle)
-           Angle = target
+            motor_rotate_to(target, current_angle)
+            current_angle = normalize_angle(target)
+            Angle = target
         end
         wait_ms(50)  
     end 
