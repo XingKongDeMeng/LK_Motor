@@ -234,15 +234,17 @@ end
 -------------------------------------------------- 
 -- 主程序
 -------------------------------------------------- 
-if serial_port_open(1, 'flexiv_wib', 115200, 0, 8, 1) then 
-    local current_angle = motor_read_current_angle()
-    while true do
-        local target = get_global_var('Sucker_angle')
-        if Angle ~= target then
-            motor_rotate_to(target, current_angle)
-            current_angle = normalize_angle(target)
-            Angle = target
-        end
-        wait_ms(50)  
-    end 
+if get_system_state('isServoOn') == true then
+    if serial_port_open(1, 'flexiv_wib', 115200, 0, 8, 1) then 
+        local current_angle = motor_read_current_angle()
+        while get_system_state('isServoOn') do
+            local target = -get_global_var('Sucker_angle')
+            if Angle ~= target then
+                motor_rotate_to(target, current_angle)
+                current_angle = normalize_angle(target)
+                Angle = target
+            end
+            wait_ms(50)  
+        end 
+    end
 end
