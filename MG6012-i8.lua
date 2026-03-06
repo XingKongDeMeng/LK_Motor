@@ -235,8 +235,19 @@ end
 -- 主程序
 -------------------------------------------------- 
 if get_system_state('isServoOn') == true then
-    if serial_port_open(1, 'flexiv_wib', 115200, 0, 8, 1) then 
-        local current_angle = motor_read_current_angle()
+    if serial_port_open(1, 'flexiv_wib', 115200, 0, 8, 1) then
+        
+        -- 持续读取直到成功，才进入主循环
+        local current_angle = nil
+        while current_angle == nil do
+            current_angle = motor_read_current_angle()
+            if current_angle == nil then
+                info("读取角度失败，500ms 后重试...")
+                wait_ms(500)
+            end
+        end
+
+         -- 读取成功，进入主循环
         while get_system_state('isServoOn') do
             local target = -get_global_var('Sucker_angle')
             if Angle ~= target then
